@@ -1,13 +1,12 @@
 import React from 'react';
 import './ExpenseDate.css';
 import PropTypes from 'prop-types';
+import { parseDate } from '../../dates';
 
 const ExpenseDate = ({ date }) => {
-  const month = new Date(date).toLocaleString('en-US', { month: 'long' });
-  const day = new Date(date).toLocaleString('en-US', { day: '2-digit' });
-  const year = new Date(date).toLocaleString('en-US', {
-    year: 'numeric',
-  });
+  const month = parseDate(date).toLocaleString('en-US', { month: 'long' });
+  const day = parseDate(date).toLocaleString('en-US', { day: '2-digit' });
+  const year = parseDate(date).toLocaleString('en-US', { year: 'numeric' });
 
   return (
     <div className="expense-date">

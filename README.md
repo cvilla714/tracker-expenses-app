@@ -23,7 +23,7 @@
 
 [Live Demo Link](https://upbeat-montalcini-94dc0b.netlify.app)
 
-[Link to Bac-End Repository](https://github.com/cvilla714/rails-auth/tree/expenses-features)
+[Link to Back-End Repository](https://github.com/cvilla714/rails-auth)
 
 ## Getting Started
 
@@ -43,6 +43,8 @@
 **Finally just type this command `npm install` this will install all of the depnedecies for the project also you might need to run an extra command to get the latest version of each dependecy please run `npm audit fix`**
 
 ### Usage
+
+The app needs the [Rails API](https://github.com/cvilla714/rails-auth) running at http://localhost:3001.
 
 **Once you have gone through the process of installing the code you now run this command `npm run start` this will start the app and a new window will open in your browser with the app ready to be use**
 

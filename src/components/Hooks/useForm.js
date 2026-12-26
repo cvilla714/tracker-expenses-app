@@ -1,23 +1,14 @@
 import { useState } from 'react';
 
-const InitialState = {
-  title: '',
-  amount: '',
-  date: '',
-  name: '',
-  email: '',
-  password: '',
-  password_confirmation: '',
-};
-const useForm = () => {
-  const [form, setForm] = useState(InitialState);
+const useForm = (initialState) => {
+  const [form, setForm] = useState(initialState);
 
   const handleChange = ({ target }) => {
     setForm((prevState) => ({ ...prevState, [target.name]: target.value }));
   };
 
   const clearForm = () => {
-    setForm(InitialState);
+    setForm(initialState);
   };
 
   return { form, handleChange, clearForm };

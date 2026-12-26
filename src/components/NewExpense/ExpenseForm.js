@@ -3,10 +3,12 @@ import './ExpenseForm.css';
 import PropTypes from 'prop-types';
 import {
   usePostUserExpensesMutation,
-  useGetLoginUserInfoQuery,
+  errorMessages,
 } from '../../features/user/statusSlice';
 
 import useForm from '../Hooks/useForm';
+import Alert from '../../containers/auth/Alert';
+import { FIRST_DATE, lastDate } from '../../dates';
 
 const ExpenseForm = ({ onCancel }) => {
   const { form, handleChange, clearForm } = useForm({
@@ -15,24 +17,17 @@ const ExpenseForm = ({ onCancel }) => {
     date: '',
   });
 
-  const [postUserExpenses] = usePostUserExpensesMutation();
-  const { data: userid } = useGetLoginUserInfoQuery();
+  const [postUserExpenses, { error }] = usePostUserExpensesMutation();
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const expenseData = {
-      user_id: userid.user.id,
-      title: form.title,
-      amount: form.amount,
-      date: new Date(form.date).toLocaleDateString(),
-    };
-
-    postUserExpenses(expenseData);
-    clearForm();
+    const result = await postUserExpenses(form);
+    if (!result.error) clearForm();
   };
 
   return (
     <form action="" onSubmit={handleSubmit}>
+      {error && <Alert messages={errorMessages(error)} />}
       <div className="new-expense__controls">
         <div className="new-expense__control">
           <label htmlFor="title">
@@ -65,8 +60,8 @@ const ExpenseForm = ({ onCancel }) => {
             Date
             <input
               type="date"
-              min="2019-01-01"
-              max="2022-12-31"
+              min={FIRST_DATE}
+              max={lastDate()}
               name="date"
               value={form.date}
               onChange={handleChange}

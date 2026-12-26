@@ -5,6 +5,7 @@ import useForm from '../../components/Hooks/useForm';
 import {
   useUserSessionMutation,
   useGetLoginUserInfoQuery,
+  errorMessages,
 } from '../../features/user/statusSlice';
 import './Login.css';
 import Alert from './Alert';
@@ -17,10 +18,10 @@ const Login = () => {
     password: '',
   });
 
-  const [userSession] = useUserSessionMutation();
+  const [userSession, { error: loginError }] = useUserSessionMutation();
   const { data, error, isLoading } = useGetLoginUserInfoQuery();
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
     const userData = {
       user: {
@@ -28,14 +29,14 @@ const Login = () => {
         password: form.password,
       },
     };
-    userSession(userData);
-    clearForm();
+    const result = await userSession(userData);
+    if (result.data) clearForm();
   };
 
   return (
     <div className="container mt-custom">
       {error ? (
-        <>Oh no, there was an error</>
+        <Alert messages={errorMessages(error)} />
       ) : isLoading ? (
         <>Loading...</>
       ) : data.logged_in ? (
@@ -45,7 +46,7 @@ const Login = () => {
         </>
       ) : (
         <>
-          <Alert />
+          {loginError && <Alert messages={errorMessages(loginError)} />}
           <Form onSubmit={handleSubmit}>
             <Form.Group controlId="formBasicEmail">
               <Form.Label>Email address</Form.Label>
