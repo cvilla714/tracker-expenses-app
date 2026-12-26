@@ -1,5 +1,6 @@
 import React from 'react';
 import { Container, Row } from 'react-bootstrap';
+import { FaHome } from 'react-icons/fa';
 import img1 from '../images/main_image.png';
 import img2 from '../images/expenses2.png';
 
@@ -7,15 +8,10 @@ const Tracker = () => (
   <main>
     <div className="container py-4">
       <header className="pb-3 mb-4 border-bottom">
-        <a
-          href="?"
-          className="d-flex align-items-center text-dark text-decoration-none"
-        >
-          <i className="fas fa-home" />
-          <title>Bootstrap</title>
-
+        <div className="d-flex align-items-center">
+          <FaHome />
           <span className="mx-2 text-success">Tracking Your Expenses</span>
-        </a>
+        </div>
       </header>
 
       <div className="p-5 mb-4 bg-light rounded-3">
@@ -24,8 +20,8 @@ const Tracker = () => (
             Track Your Expenses Easily
           </h1>
           <p className="col-md fs-4 text-warning">
-            Don&apos;t have to worry about how much you spend last month on
-            groceries, now you can add and track your expenses
+            Don&apos;t worry about how much you spent last month on groceries.
+            Now you can add and track your expenses.
           </p>
         </div>
       </div>
@@ -36,7 +32,7 @@ const Tracker = () => (
             <h2>Add expenses per month and year</h2>
             <Container>
               <Row>
-                <img src={img1} alt="Expenses" />
+                <img src={img1} alt="Chart of the expenses of each month" />
               </Row>
             </Container>
           </div>
@@ -46,7 +42,7 @@ const Tracker = () => (
             <h2>Add new expenses</h2>
             <Container>
               <Row>
-                <img src={img2} alt="Expenses" />
+                <img src={img2} alt="Form to add an expense" />
               </Row>
             </Container>
           </div>

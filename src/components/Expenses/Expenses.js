@@ -4,57 +4,27 @@ import ReactPaginate from 'react-paginate';
 import Card from '../Ui/Card';
 import ExpensesFiter from './ExpensesFiter';
 import BarChart from '../Chart/BarChart';
-import {
-  useGetUserExpensesQuery,
-  useGetLoginUserInfoQuery,
-} from '../../features/user/statusSlice';
+import { useGetUserExpensesQuery } from '../../features/user/statusSlice';
 import ExpenseItem from './ExpenseItem';
+import { currentYear } from '../../dates';
+
+const EXPENSES_PER_PAGE = 3;
 
 const Expenses = () => {
   const { data = [] } = useGetUserExpensesQuery();
-
-  const { data: userdata } = useGetLoginUserInfoQuery();
-  const [filterYear, setFilterYear] = useState('2021');
+  const [filterYear, setFilterYear] = useState(String(currentYear()));
+  const [selectedPage, setSelectedPage] = useState(0);
 
   const filterChangeHandler = (selectedyear) => {
     setFilterYear(selectedyear);
+    setSelectedPage(0);
   };
 
-  const filterByUserid = userdata?.logged_in
-    ? data.filter((item) => item.user_id === userdata.user.id)
-    : [];
-
-  const filterExpensesByUserId = filterByUserid.filter(
-    (month) => new Date(month.date).toLocaleString('en-US', { year: 'numeric' })
-      === filterYear,
-  );
-
-  const [pageNumber, setPageNumber] = useState(0);
-
-  const expensesPerPage = 3;
-  const pagesVisited = pageNumber * expensesPerPage;
-
-  let expensesContent = <h2 className="text-warning">No Expenes Found</h2>;
-
-  if (filterExpensesByUserId.length > 0) {
-    expensesContent = filterExpensesByUserId
-      .slice(pagesVisited, pagesVisited + expensesPerPage)
-      .map((expense) => (
-        <ExpenseItem
-          key={expense.id}
-          title={expense.title}
-          amount={expense.amount}
-          date={expense.date}
-          id={expense.id}
-        />
-      ));
-  }
-
-  const pageCount = Math.ceil(filterExpensesByUserId.length / expensesPerPage);
-
-  const changePage = ({ selected }) => {
-    setPageNumber(selected);
-  };
+  const expenses = data.filter((item) => item.date.startsWith(filterYear));
+  const pageCount = Math.ceil(expenses.length / EXPENSES_PER_PAGE);
+  // The last page can disappear when an expense is deleted
+  const page = Math.max(0, Math.min(selectedPage, pageCount - 1));
+  const firstItem = page * EXPENSES_PER_PAGE;
 
   return (
     <div>
@@ -63,18 +33,34 @@ const Expenses = () => {
           selected={filterYear}
           onChangeFitler={filterChangeHandler}
         />
-        <BarChart filterYear={filterYear} />
-        {expensesContent}
-        <ReactPaginate
-          previousLabel="Previous"
-          nextLabel="Next"
-          pageCount={pageCount}
-          onPageChange={changePage}
-          containerClassName="paginationBttns"
-          previousLinkClassName="previousBttn"
-          nextLinkClassName="nextBttn"
-          activeClassName="paginationActive"
-        />
+        <BarChart expenses={expenses} />
+        {expenses.length === 0 && (
+          <h2 className="text-warning">No Expenses Found</h2>
+        )}
+        <ul className="expenses-list">
+          {expenses.slice(firstItem, firstItem + EXPENSES_PER_PAGE).map((expense) => (
+            <ExpenseItem
+              key={expense.id}
+              title={expense.title}
+              amount={expense.amount}
+              date={expense.date}
+              id={expense.id}
+            />
+          ))}
+        </ul>
+        {pageCount > 1 && (
+          <ReactPaginate
+            previousLabel="Previous"
+            nextLabel="Next"
+            pageCount={pageCount}
+            forcePage={page}
+            onPageChange={({ selected }) => setSelectedPage(selected)}
+            containerClassName="paginationBttns"
+            previousLinkClassName="previousBttn"
+            nextLinkClassName="nextBttn"
+            activeClassName="paginationActive"
+          />
+        )}
       </Card>
     </div>
   );

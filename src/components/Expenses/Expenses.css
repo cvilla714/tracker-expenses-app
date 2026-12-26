@@ -30,3 +30,8 @@
 .paginationBttns a:hover {
   background-color: yellow;
 }
+
+.expenses-list {
+  list-style: none;
+  padding: 0;
+}

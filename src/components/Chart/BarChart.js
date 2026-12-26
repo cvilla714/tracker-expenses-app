@@ -1,73 +1,43 @@
-/* eslint-disable no-unused-expressions */
 import React from 'react';
 import { Bar } from 'react-chartjs-2';
 import PropTypes from 'prop-types';
-import {
-  useGetUserExpensesQuery,
-  useGetLoginUserInfoQuery,
-} from '../../features/user/statusSlice';
 
-const BarChart = ({ filterYear }) => {
-  const { data = [] } = useGetUserExpensesQuery();
+const MONTHS = [
+  'January', 'February', 'March', 'April', 'May', 'June', 'July',
+  'August', 'September', 'October', 'November', 'December',
+];
 
-  const { data: userdata } = useGetLoginUserInfoQuery();
-
-  const filterIt = userdata?.logged_in
-    ? data.filter((item) => item.user_id === userdata.user.id)
-    : [];
-
-  const filterItByUserId = filterIt.filter(
-    (vaso) => new Date(vaso.date).toLocaleString('en-US', { year: 'numeric' })
-      === filterYear,
-  );
-
-  const expensesPerMoth = () => {
-    const expenses = {};
-
-    filterItByUserId.forEach((item) => {
-      const formatMonth = new Date(item.date).toLocaleString('en-US', {
-        month: 'long',
-      });
-
-      expenses[formatMonth]
-        ? (expenses[formatMonth] += item.amount)
-        : (expenses[formatMonth] = item.amount);
-    });
-    return expenses;
-  };
-
-  const renderValues = () => {
-    const barMonths = Object.keys(expensesPerMoth());
-    const valuesMonths = Object.values(expensesPerMoth());
-    return (
-      <Bar
-        data={{
-          labels: barMonths,
-          datasets: [
-            {
-              label: 'Total Expenses Per Month',
-              data: valuesMonths,
-              backgroundColor: [
-                'yellow',
-                'blue',
-                'green',
-                'brown',
-                'orange',
-                'red',
-              ],
-              maxBarThickness: 150,
-            },
-          ],
-        }}
-      />
-    );
-  };
-
-  return <div>{renderValues()}</div>;
+export const totalPerMonth = (expenses) => {
+  const totals = MONTHS.map(() => 0);
+  expenses.forEach(({ date, amount }) => {
+    totals[Number(date.slice(5, 7)) - 1] += amount;
+  });
+  return totals;
 };
 
+const BarChart = ({ expenses }) => (
+  <Bar
+    data={{
+      labels: MONTHS,
+      datasets: [
+        {
+          label: 'Total Expenses Per Month',
+          data: totalPerMonth(expenses),
+          backgroundColor: ['yellow', 'blue', 'green', 'brown', 'orange', 'red'],
+          maxBarThickness: 150,
+        },
+      ],
+    }}
+  />
+);
+
 BarChart.propTypes = {
-  filterYear: PropTypes.string.isRequired,
+  expenses: PropTypes.arrayOf(
+    PropTypes.shape({
+      date: PropTypes.string.isRequired,
+      amount: PropTypes.number.isRequired,
+    }),
+  ).isRequired,
 };
 
 export default BarChart;

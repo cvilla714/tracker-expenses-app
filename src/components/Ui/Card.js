@@ -10,6 +10,6 @@ const Card = ({ className, children }) => {
 
 Card.propTypes = {
   className: PropTypes.string.isRequired,
-  children: PropTypes.arrayOf(Array).isRequired,
+  children: PropTypes.node.isRequired,
 };
 export default Card;

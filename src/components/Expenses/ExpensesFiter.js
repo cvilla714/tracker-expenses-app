@@ -1,6 +1,7 @@
 import React from 'react';
 import './ExpenseFilter.css';
 import PropTypes from 'prop-types';
+import { years } from '../../dates';
 
 const ExpensesFiter = ({ selected, onChangeFitler }) => {
   const handleClick = (e) => {
@@ -9,14 +10,13 @@ const ExpensesFiter = ({ selected, onChangeFitler }) => {
   return (
     <div className="expenses-filter">
       <div className="expenses-filter__control">
-        <label htmlFor={selected}>
+        <label htmlFor="year">
           Filter by year
           <br />
-          <select value={selected} onChange={handleClick}>
-            <option value="2022">2022</option>
-            <option value="2021">2021</option>
-            <option value="2020">2020</option>
-            <option value="2019">2019</option>
+          <select id="year" value={selected} onChange={handleClick}>
+            {years().map((year) => (
+              <option key={year} value={year}>{year}</option>
+            ))}
           </select>
         </label>
       </div>
@@ -26,7 +26,7 @@ const ExpensesFiter = ({ selected, onChangeFitler }) => {
 
 ExpensesFiter.propTypes = {
   onChangeFitler: PropTypes.func.isRequired,
-  selected: PropTypes.elementType.isRequired,
+  selected: PropTypes.string.isRequired,
 };
 
 export default ExpensesFiter;

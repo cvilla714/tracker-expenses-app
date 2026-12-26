@@ -4,11 +4,13 @@ import { Form, Button } from 'react-bootstrap';
 import {
   useRegisterUserMutation,
   useGetLoginUserInfoQuery,
+  errorMessages,
 } from '../../features/user/statusSlice';
 import useForm from '../../components/Hooks/useForm';
 import Home from '../../components/Expenses/Home';
 import SuccessRegistration from './AlertRegistrationInfo';
-import RegistgrationAlert from './AlertRegistration';
+import Alert from './Alert';
+import RegistrationAlert from './AlertRegistration';
 import './Registration.css';
 
 const Registration = () => {
@@ -19,10 +21,10 @@ const Registration = () => {
     password_confirmation: '',
   });
 
-  const [registerUser] = useRegisterUserMutation();
+  const [registerUser, { error: registrationError }] = useRegisterUserMutation();
   const { data, error, isLoading } = useGetLoginUserInfoQuery();
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
     const useDataRegistration = {
       user: {
@@ -32,14 +34,14 @@ const Registration = () => {
         password_confirmation: form.password_confirmation,
       },
     };
-    registerUser(useDataRegistration);
-    clearForm();
+    const result = await registerUser(useDataRegistration);
+    if (result.data) clearForm();
   };
 
   return (
     <div className="container mt-custom">
       {error ? (
-        <>Oh no, there was an error</>
+        <Alert messages={errorMessages(error)} />
       ) : isLoading ? (
         <>Loading...</>
       ) : data.logged_in ? (
@@ -49,7 +51,11 @@ const Registration = () => {
         </>
       ) : (
         <>
-          <RegistgrationAlert />
+          {registrationError ? (
+            <Alert messages={errorMessages(registrationError)} />
+          ) : (
+            <RegistrationAlert />
+          )}
           <Form onSubmit={handleSubmit}>
             <Form.Group controlId="formBasicName">
               <Form.Label>Name</Form.Label>
@@ -79,7 +85,8 @@ const Registration = () => {
               <Form.Control
                 type="password"
                 name="password"
-                placeholder="Password"
+                placeholder="Password (at least 8 characters)"
+                minLength={8}
                 value={form.password}
                 onChange={handleChange}
                 required

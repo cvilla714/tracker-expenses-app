@@ -1,67 +1,50 @@
 import React, { useState } from 'react';
 import './Expenseitem.css';
 import { Button, Modal, Form } from 'react-bootstrap';
+import { FaEdit, FaTrash } from 'react-icons/fa';
 import PropTypes from 'prop-types';
 import Card from '../Ui/Card';
 import ExpenseDate from './ExpenseDate';
 import useForm from '../Hooks/useForm';
+import Alert from '../../containers/auth/Alert';
 import {
   useUpdateExpensesMutation,
-  useGetUserExpensesQuery,
   useDeleteExpenseMutation,
+  errorMessages,
 } from '../../features/user/statusSlice';
+import { FIRST_DATE, lastDate } from '../../dates';
 
 const ExpenseItem = ({
   date, title, amount, id,
 }) => {
-  const { form, handleChange, clearForm } = useForm({
-    title: '',
-    amount: '',
-    date: '',
-  });
-  const [updateExpenses] = useUpdateExpensesMutation();
-  const { data } = useGetUserExpensesQuery();
-
+  const { form, handleChange, clearForm } = useForm({ title, amount, date });
+  const [updateExpenses, { error }] = useUpdateExpensesMutation();
   const [deleteExpense] = useDeleteExpenseMutation();
 
   const [show, setShow] = useState(false);
   const handleClose = () => setShow(false);
 
-  const handleShow = (e) => {
+  const handleShow = () => {
+    clearForm(); // Start from the saved values
     setShow(true);
-    let expenseinfo = data.find((item) => item.id === +e.target.id);
-
-    expenseinfo = {
-      title: form.title,
-      amount: form.amount,
-      date: new Date(form.date).toLocaleDateString(),
-      id,
-    };
-
-    return expenseinfo;
   };
 
-  const handleSubmit = (e) => {
-    const updatingTheExpense = handleShow(e);
-    updateExpenses(updatingTheExpense);
-    clearForm();
-  };
-
-  const handleDelete = (e) => {
-    const deleteItem = data.find((item) => item.id === +e.target.id);
-    const deleteItemId = deleteItem.id;
-    deleteExpense(deleteItemId);
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    const result = await updateExpenses({ id, ...form });
+    if (!result.error) handleClose();
   };
 
   return (
-    <div>
+    <li>
       <Modal show={show} onHide={handleClose}>
         <Modal.Header closeButton>
           <Modal.Title>Update Expense Information</Modal.Title>
         </Modal.Header>
-        <Modal.Body>
-          <Form>
-            <Form.Group className="mb-3" controlId="formBasicEmail">
+        <Form onSubmit={handleSubmit}>
+          <Modal.Body>
+            {error && <Alert messages={errorMessages(error)} />}
+            <Form.Group className="mb-3" controlId={`title-${id}`}>
               <Form.Label>Title</Form.Label>
               <Form.Control
                 type="text"
@@ -73,7 +56,7 @@ const ExpenseItem = ({
               />
             </Form.Group>
 
-            <Form.Group className="mb-3" controlId="formBasicPassword">
+            <Form.Group className="mb-3" controlId={`amount-${id}`}>
               <Form.Label>Amount</Form.Label>
               <Form.Control
                 type="number"
@@ -88,13 +71,13 @@ const ExpenseItem = ({
             </Form.Group>
             <Form.Group
               className="mb-3"
-              controlId="formBasicPasswordConfirmation"
+              controlId={`date-${id}`}
             >
               <Form.Label>Date</Form.Label>
               <Form.Control
                 type="date"
-                min="2019-0-01"
-                max="2022-12-31"
+                min={FIRST_DATE}
+                max={lastDate()}
                 name="date"
                 value={form.date}
                 onChange={handleChange}
@@ -102,33 +85,31 @@ const ExpenseItem = ({
                 required
               />
             </Form.Group>
-          </Form>
-        </Modal.Body>
-        <Modal.Footer>
-          <Button variant="secondary" onClick={handleClose}>
-            Close
-          </Button>
-          <Button variant="primary" type="submit" onClick={handleSubmit}>
-            Save Changes
-          </Button>
-        </Modal.Footer>
+          </Modal.Body>
+          <Modal.Footer>
+            <Button variant="secondary" onClick={handleClose}>
+              Close
+            </Button>
+            <Button variant="primary" type="submit">
+              Save Changes
+            </Button>
+          </Modal.Footer>
+        </Form>
       </Modal>
-      <li>
-        <Card className="expense-item">
-          <ExpenseDate date={date} />
-          <div className="expense-item__description">
-            <h2>{title}</h2>
-            <div className="expense-item__price">{amount}</div>
-            <Button id={id} variant="primary" onClick={handleShow}>
-              <i className="fas fa-edit" />
-            </Button>
-            <Button id={id} variant="primary" onClick={handleDelete}>
-              <i className="fas fa-trash" />
-            </Button>
-          </div>
-        </Card>
-      </li>
-    </div>
+      <Card className="expense-item">
+        <ExpenseDate date={date} />
+        <div className="expense-item__description">
+          <h2>{title}</h2>
+          <div className="expense-item__price">{amount.toFixed(2)}</div>
+          <Button aria-label={`Edit ${title}`} variant="primary" onClick={handleShow}>
+            <FaEdit />
+          </Button>
+          <Button aria-label={`Delete ${title}`} variant="primary" onClick={() => deleteExpense(id)}>
+            <FaTrash />
+          </Button>
+        </div>
+      </Card>
+    </li>
   );
 };
 

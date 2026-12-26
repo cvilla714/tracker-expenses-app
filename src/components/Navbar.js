@@ -12,6 +12,11 @@ const NavigationBar = () => {
   const { data, error, isLoading } = useGetLoginUserInfoQuery();
   const [logoutUser] = useLogoutUserMutation();
 
+  const handleLogout = async () => {
+    await logoutUser();
+    window.location.assign('/'); // Start again without the data of this user
+  };
+
   const loggedIn = !!data?.logged_in;
   const isLoggedIn = data?.logged_in ? '/home' : '/login';
 
@@ -24,15 +29,14 @@ const NavigationBar = () => {
         Home
       </Link>
       <li className="logo-link">
-        <a href="?" className="text-light mx-2" onClick={() => logoutUser()}>
-          {' '}
+        <button type="button" className="btn btn-link text-light mx-2" onClick={handleLogout}>
           Logout
-        </a>
+        </button>
       </li>
     </Nav>
   );
 
-  const guessLinks = (
+  const guestLinks = (
     <Nav className="mr-auto">
       <Link to="/" className="text-light mx-2 logo">
         Expenses Tracker
@@ -52,22 +56,23 @@ const NavigationBar = () => {
   return (
     <div>
       <Navbar bg="primary" variant="dark">
-        <Nav className="mr-auto">{loggedIn ? authLinks : guessLinks}</Nav>
+        <Nav className="mr-auto">{loggedIn ? authLinks : guestLinks}</Nav>
         <Navbar.Toggle />
         <Navbar.Collapse className="justify-content-end">
           {error ? (
-            <>Oh no, there was an error</>
+            <Navbar.Text>The server could not be reached</Navbar.Text>
           ) : isLoading ? (
             <>Loading...</>
           ) : data.logged_in ? (
             <>
               <Navbar.Text>
                 Hello:
+                {' '}
                 {data.user.name}
               </Navbar.Text>
             </>
           ) : (
-            <Navbar.Text>Hello: Guess </Navbar.Text>
+            <Navbar.Text>Hello: Guest</Navbar.Text>
           )}
         </Navbar.Collapse>
       </Navbar>

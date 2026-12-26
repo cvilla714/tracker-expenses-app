@@ -8,7 +8,7 @@ const AlertInfo = () => {
     return (
       <Alert variant="success" onClose={() => setShow(false)} dismissible>
         <Alert.Heading>Welcome!</Alert.Heading>
-        <p>You have logged_in successfully</p>
+        <p>You have logged in successfully</p>
       </Alert>
     );
   }

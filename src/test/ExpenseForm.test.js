@@ -8,7 +8,7 @@ describe('ExpenseForm Component', () => {
   test('renders Title', () => {
     render(
       <Provider store={store}>
-        <ExpenseForm />
+        <ExpenseForm onCancel={() => {}} />
       </Provider>,
     );
 
@@ -19,7 +19,7 @@ describe('ExpenseForm Component', () => {
   test('renders Amount', () => {
     render(
       <Provider store={store}>
-        <ExpenseForm />
+        <ExpenseForm onCancel={() => {}} />
       </Provider>,
     );
 
@@ -30,7 +30,7 @@ describe('ExpenseForm Component', () => {
   test('renders Date', () => {
     render(
       <Provider store={store}>
-        <ExpenseForm />
+        <ExpenseForm onCancel={() => {}} />
       </Provider>,
     );
 

@@ -1,17 +1,17 @@
-import React, { useState } from 'react';
-import { Alert, Button } from 'react-bootstrap';
+import React from 'react';
+import { Alert } from 'react-bootstrap';
+import PropTypes from 'prop-types';
 
-const AlertError = () => {
-  const [show, setShow] = useState(true);
+const AlertError = ({ messages }) => (
+  <Alert variant="warning">
+    {messages.map((message) => (
+      <div key={message}>{message}</div>
+    ))}
+  </Alert>
+);
 
-  if (show) {
-    return (
-      <Alert variant="warning" onClose={() => setShow(false)} dismissible>
-        <Alert.Heading>Oh snap! You got an error!</Alert.Heading>
-        <p>Please provide the correct email and password to get access</p>
-      </Alert>
-    );
-  }
-  return <Button onClick={() => setShow(true)}>Show me the error</Button>;
+AlertError.propTypes = {
+  messages: PropTypes.arrayOf(PropTypes.string).isRequired,
 };
+
 export default AlertError;
